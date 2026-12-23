@@ -2,7 +2,8 @@ import { useRef, useState } from 'react'
 import { BadgeCheck, Briefcase, ChevronDown, ChevronUp, CircleUserRound, FileText, FolderKanban, GraduationCap, GripVertical, Heart, Languages, Link2, Mail, MapPin, Phone, Plus, RefreshCw, Sparkles, Trash2, WandSparkles } from 'lucide-react'
 import { AiTextButton } from './AiAssist'
 import { ResumeCanvas } from './ResumeCanvas'
-import { SECTION_FIELDS, SECTION_META, selectActiveResume, useResumeStore } from '../store'
+import { SECTION_FIELDS, SECTION_META, isLocked, selectActiveResume, useResumeStore } from '../store'
+import { LockBanner } from './ReviewPanel'
 
 const icons = { experience: Briefcase, projects: FolderKanban, education: GraduationCap, skills: WandSparkles, certifications: BadgeCheck, languages: Languages, interests: Heart }
 
@@ -45,6 +46,8 @@ export const Builder = () => {
 
   return <div className="builder-layout">
     <div className="builder-panel">
+      <LockBanner />
+      <fieldset className="lock-fieldset" disabled={isLocked(resume)}>
       <div className="editor-titlebar"><div><span className="eyebrow">Content editor</span><input className="resume-name-input" value={resume.name} onChange={e => renameResume(resume.id, e.target.value)} aria-label="Resume name" /><p>Tailor the story. Your changes appear in the live page.</p></div><div className="score-ring" style={{ '--score': `${completion * 3.6}deg` }}><span>{completion}%</span><small>Complete</small></div></div>
       <div className="profile-sync"><div className="section-icon"><CircleUserRound size={18} /></div><div><strong>Using this person’s master profile</strong><p>Refresh identity fields without changing tailored experience.</p></div><button className="button secondary compact" onClick={syncProfileToResume}><RefreshCw size={14} /> Sync details</button></div>
 
@@ -65,6 +68,7 @@ export const Builder = () => {
 
       {Object.keys(SECTION_META).map(key => <SectionEditor key={key} sectionKey={key} active={openSections.includes(key)} onToggle={() => toggle(key)} />)}
       <div className="editor-tip"><Sparkles size={17} /><div><strong>Tailor for the role</strong><p>Mirror the language of the job description, but keep every claim truthful and specific.</p></div></div>
+      </fieldset>
     </div>
     <aside className="live-preview-panel"><div className="preview-label"><span><i /> Live preview</span><small>A4 · {resume.design.template}</small></div><ResumeCanvas resume={resume} scale={0.66} /></aside>
   </div>

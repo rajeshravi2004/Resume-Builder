@@ -1,6 +1,6 @@
 import { createElement, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { FileSearch, FileText, Mail, LayoutDashboard, Palette, Download, Settings, ChevronDown, Cloud, CloudOff, Menu, X, Sparkles } from 'lucide-react'
+import { BarChart3, ClipboardCheck, Users, FileSearch, FileText, Mail, LayoutDashboard, Palette, Download, Settings, ChevronDown, Cloud, CloudOff, Menu, X, Sparkles } from 'lucide-react'
 import { Dashboard } from './components/Dashboard'
 import { getAdminStatus, isSupabaseConfigured, loadCloudWorkspace, saveCloudWorkspace, supabase } from './lib/supabase'
 import { selectActiveProfile, selectActiveResume, useResumeStore } from './store'
@@ -12,6 +12,11 @@ const Preview = lazy(() => import('./components/Preview').then(module => ({ defa
 const AtsChecker = lazy(() => import('./components/AtsChecker').then(module => ({ default: module.AtsChecker })))
 const SettingsPage = lazy(() => import('./components/SettingsPage').then(module => ({ default: module.SettingsPage })))
 const CoverLetter = lazy(() => import('./components/CoverLetter').then(module => ({ default: module.CoverLetter })))
+const ReviewPanel = lazy(() => import('./components/ReviewPanel').then(module => ({ default: module.ReviewPanel })))
+const TeamPage = lazy(() => import('./components/TeamPage').then(module => ({ default: module.TeamPage })))
+const InviteAccept = lazy(() => import('./components/TeamPage').then(module => ({ default: module.InviteAccept })))
+const SharedView = lazy(() => import('./components/SharedView').then(module => ({ default: module.SharedView })))
+const InsightsPage = lazy(() => import('./components/InsightsPage').then(module => ({ default: module.InsightsPage })))
 
 const BrandMark = () => <img className="brand-mark" src={studioLogo} alt="Resume Studio logo" width="36" height="36" />
 
@@ -20,8 +25,11 @@ const navItems = [
   { to: '/editor', label: 'Content', icon: FileText },
   { to: '/design', label: 'Design studio', icon: Palette },
   { to: '/ats', label: 'ATS checker', icon: FileSearch },
+  { to: '/review', label: 'Review & history', icon: ClipboardCheck },
   { to: '/cover-letter', label: 'Cover letter', icon: Mail },
   { to: '/export', label: 'Preview & export', icon: Download },
+  { to: '/insights', label: 'Insights & activity', icon: BarChart3 },
+  { to: '/team', label: 'Team', icon: Users },
 ]
 
 function AuthGate({ children }) {
@@ -89,6 +97,7 @@ function CloudSync() {
     supabase.auth.getUser().then(async ({ data }) => {
       const user = data.user
       if (!user) return
+      useResumeStore.getState().setCurrentUser(user.email || '')
       useResumeStore.getState().setCloudStatus('syncing')
       try {
         const cloud = await loadCloudWorkspace(user.id)
@@ -96,7 +105,7 @@ function CloudSync() {
           useResumeStore.getState().replaceWorkspace(cloud.data)
         } else {
           const local = useResumeStore.getState()
-          await saveCloudWorkspace(user.id, { profiles: local.profiles, resumes: local.resumes, activeProfileId: local.activeProfileId, activeResumeId: local.activeResumeId })
+          await saveCloudWorkspace(user.id, { profiles: local.profiles, resumes: local.resumes, activeProfileId: local.activeProfileId, activeResumeId: local.activeResumeId, audit: local.audit })
         }
         useResumeStore.getState().setCloudStatus('saved', cloud?.updated_at || new Date().toISOString())
       } catch {
@@ -105,13 +114,13 @@ function CloudSync() {
       hydrated.current = true
       unsubscribe = useResumeStore.subscribe((state, previous) => {
         if (!hydrated.current) return
-        if (state.profiles === previous.profiles && state.resumes === previous.resumes && state.activeProfileId === previous.activeProfileId && state.activeResumeId === previous.activeResumeId) return
+        if (state.profiles === previous.profiles && state.resumes === previous.resumes && state.activeProfileId === previous.activeProfileId && state.activeResumeId === previous.activeResumeId && state.audit === previous.audit) return
         clearTimeout(timer)
         useResumeStore.getState().setCloudStatus('syncing')
         timer = setTimeout(async () => {
           const current = useResumeStore.getState()
           try {
-            await saveCloudWorkspace(user.id, { profiles: current.profiles, resumes: current.resumes, activeProfileId: current.activeProfileId, activeResumeId: current.activeResumeId })
+            await saveCloudWorkspace(user.id, { profiles: current.profiles, resumes: current.resumes, activeProfileId: current.activeProfileId, activeResumeId: current.activeResumeId, audit: current.audit })
             useResumeStore.getState().setCloudStatus('saved', new Date().toISOString())
           } catch { useResumeStore.getState().setCloudStatus('error') }
         }, 900)
@@ -133,7 +142,7 @@ function WorkspaceShell() {
   const resumes = useResumeStore(s => s.resumes)
   const setActiveResume = useResumeStore(s => s.setActiveResume)
   const cloudStatus = useResumeStore(s => s.cloudStatus)
-  const isEditor = ['/editor', '/design', '/ats', '/export', '/cover-letter'].includes(location.pathname)
+  const isEditor = ['/editor', '/design', '/ats', '/export', '/cover-letter', '/review'].includes(location.pathname)
 
   useEffect(() => {
     if (isSupabaseConfigured) getAdminStatus().then(setIsAdmin)
@@ -165,6 +174,10 @@ function WorkspaceShell() {
         <Route path="/design" element={resume ? <Templates /> : <Navigate to="/" />} />
         <Route path="/ats" element={resume ? <AtsChecker /> : <Navigate to="/" />} />
         <Route path="/export" element={resume ? <Preview /> : <Navigate to="/" />} />
+        <Route path="/review" element={resume ? <ReviewPanel /> : <Navigate to="/" />} />
+        <Route path="/insights" element={<InsightsPage />} />
+        <Route path="/team" element={<TeamPage />} />
+        <Route path="/invite/:token" element={<InviteAccept />} />
         <Route path="/cover-letter" element={<CoverLetter key={resume?.id || 'empty'} />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" />} />
@@ -175,5 +188,5 @@ function WorkspaceShell() {
 }
 
 export default function App() {
-  return <BrowserRouter><AuthGate><WorkspaceShell /></AuthGate></BrowserRouter>
+  return <BrowserRouter><Suspense fallback={null}><Routes><Route path="/shared/:token" element={<SharedView />} /><Route path="*" element={<AuthGate><WorkspaceShell /></AuthGate>} /></Routes></Suspense></BrowserRouter>
 }

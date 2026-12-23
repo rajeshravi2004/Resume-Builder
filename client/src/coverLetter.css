@@ -15,3 +15,14 @@
 .letter-paper-container { position: relative; width: 100%; max-width: 794px; margin: auto; }.letter-paper-container iframe { position: absolute; inset: 0 auto auto 0; max-width: none; transform-origin: top left; }
 @media (max-width: 1150px) { .letter-page { grid-template-columns: 1fr; }.letter-editor { border-right: 0; }.letter-preview iframe { max-width: 794px; margin: auto; }.letter-preview .preview-label { max-width: 794px; margin-left: auto; margin-right: auto; } }
 @media (max-width: 600px) { .letter-editor, .letter-preview { padding: 24px 16px; }.letter-fields { grid-template-columns: 1fr; }.letter-editor h1 { font-size: 29px; }.letter-sender { flex-wrap: wrap; }.letter-body-heading { align-items: flex-start; }.letter-field input, .letter-field textarea, .letter-body { font-size: 16px; }.letter-preview iframe { height: 750px; } }
+
+/* cover letter */
+.letter-editor h1 { font: 600 30px/1.2 var(--font); letter-spacing: -.015em; }
+.letter-editor { background: #f8faf9; }
+.letter-sender { background: #fff; border-color: var(--line); border-radius: var(--radius); }
+.letter-intro, .letter-hint { font-size: 13px; }
+.letter-sender strong, .letter-field input, .letter-field textarea, .letter-body { font-size: 13.5px; }
+.letter-sender small, .letter-word-count, .letter-preview > p { font-size: 12px; }
+.letter-field > span, .letter-body-heading label { font-size: 12.5px; color: var(--ink); }
+.letter-field input:focus, .letter-field textarea:focus, .letter-body:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #3f7d731f; }
+.letter-preview { background: #e8eeec; }

@@ -12,6 +12,7 @@ const downloadBlob = (content, type, name) => {
 
 export const Preview = () => {
   const resume = useResumeStore(selectActiveResume)
+  const logExport = useResumeStore(s => s.logExport)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const html = useMemo(() => renderFullResumeHtml(resume), [resume])
@@ -19,7 +20,7 @@ export const Preview = () => {
 
   const runExport = async type => {
     setBusy(type); setError('')
-    try { await exportResume(type, html, resume.name, resume) }
+    try { await exportResume(type, html, resume.name, resume); logExport(resume.id, type) }
     catch (err) { setError(`${type.toUpperCase()} export failed: ${err.message}`) }
     finally { setBusy('') }
   }

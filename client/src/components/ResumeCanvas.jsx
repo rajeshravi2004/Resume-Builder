@@ -6,8 +6,9 @@ export function ResumeCanvas({ resume, scale = 0.72, className = '', id }) {
   const [height, setHeight] = useState(1123)
   const pages = Math.max(1, Math.ceil(height / 1123))
   const measure = event => {
+    const frame = event.currentTarget
     requestAnimationFrame(() => {
-      const documentHeight = event.currentTarget.contentDocument?.documentElement?.scrollHeight || 1123
+      const documentHeight = frame?.contentDocument?.documentElement?.scrollHeight || 1123
       setHeight(Math.max(1123, documentHeight))
     })
   }

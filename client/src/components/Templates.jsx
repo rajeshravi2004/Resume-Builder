@@ -1,3 +1,4 @@
+import { LockBanner } from './ReviewPanel'
 import { useEffect, useState } from 'react'
 import { AlignCenter, AlignLeft, ArrowDown, ArrowUp, Check, ChevronDown, ClipboardCopy, Code2, Columns2, Eye, EyeOff, LayoutTemplate, LoaderCircle, Palette, PanelLeft, PanelRight, RotateCcw, Save, Sparkles, WandSparkles } from 'lucide-react'
 import { requestAi } from '../lib/api'
@@ -96,6 +97,7 @@ export const Templates = () => {
 
   return <div className="design-layout">
     <section className="design-panel">
+      <LockBanner />
       <div className="design-title"><div><span className="eyebrow">Design studio</span><h1>Make it unmistakably yours.</h1><p>Start with a professionally composed system, then tune every detail.</p></div><button className="ai-design-button" onClick={() => setAiOpen(true)}><Sparkles size={16} /> Design with AI</button></div>
       <div className="design-tabs"><button className={tab === 'templates' ? 'active' : ''} onClick={() => setTab('templates')}><LayoutTemplate size={16} /> Templates</button><button className={tab === 'custom' ? 'active' : ''} onClick={() => setTab('custom')}><Palette size={16} /> Customise</button><button className={tab === 'sections' ? 'active' : ''} onClick={() => setTab('sections')}><Columns2 size={16} /> Sections</button></div>
 
